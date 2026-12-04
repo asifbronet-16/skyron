@@ -11,8 +11,8 @@
  * The handoff's schedule: the projection mapping post in week 5, the HoloBox
  * post in week 6.
  */
-import { SHOW_DRAFTS } from "./drafts";
-import { PATHS } from "./paths";
+import { SHOW_DRAFTS } from "./drafts.ts";
+import { PATHS } from "./paths.ts";
 import type { BlogPost } from "./types";
 
 const BRIEF = { label: "Send us your brief", href: PATHS.brief };

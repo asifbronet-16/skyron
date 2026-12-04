@@ -10,10 +10,11 @@
  * TypeScript as is. See DEPLOY-CWP.md.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { BLOG_POSTS, BLOG_POST_PAGES_LIVE } from "../constants/blogs.ts";
+import { LEGACY_WORDPRESS_POST_SLUGS } from "../constants/blogs.ts";
 import { CV_MAX_BYTES, CV_MAX_MB } from "../constants/careers.ts";
+import { LOCATION_OPTIONS, PLANNING_OPTIONS } from "../constants/contact.ts";
 import { CREATIVE_SOLUTIONS_ITEMS } from "../constants/creativeSolutions.ts";
 import { SITE } from "../constants/site.ts";
 import { TECHNOLOGY_SOLUTIONS_ITEMS } from "../constants/technologySolutions.ts";
@@ -29,6 +30,26 @@ function fail(message: string): never {
 
 if (!existsSync(path.join(OUT, "index.html"))) fail("out/index.html not found: run `next build` first.");
 
+// Pages that aren't published yet (the Saudi Arabia and legal pages, Insights
+// before its first post) call notFound(), and the export still writes them,
+// as copies of the 404 page. Apache would serve those with status 200, so
+// they're removed (page, route data and its folder) and get a real 404.
+const titleOf = (file: string) => readFileSync(file, "utf8").match(/<title>([^<]*)<\/title>/)?.[1];
+const notFoundTitle = titleOf(path.join(OUT, "404.html"));
+const unpublished = (readdirSync(OUT, { recursive: true }) as string[])
+  .filter((file) => file.endsWith(".html") && !["404.html", "_not-found.html"].includes(file))
+  .filter((file) => titleOf(path.join(OUT, file)) === notFoundTitle);
+for (const file of unpublished) {
+  const route = path.join(OUT, file.slice(0, -".html".length));
+  for (const target of [`${route}.html`, `${route}.txt`, route]) rmSync(target, { recursive: true, force: true });
+  // A folder left empty (e.g. markets/) would answer 403 instead of 404.
+  const parent = path.dirname(route);
+  if (parent !== OUT && readdirSync(parent).length === 0) rmSync(parent, { recursive: true });
+}
+if (unpublished.length > 0) {
+  console.log(`[cwp-release] Left out unpublished pages: ${unpublished.map((f) => "/" + f.replace(/\\/g, "/").slice(0, -5)).join(", ")}`);
+}
+
 // Escapes text for use inside a mod_rewrite (PCRE) pattern.
 const rx = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -39,22 +60,15 @@ type Redirect = [pattern: string, destination: string];
 // and date archives at /YYYY/MM/DD/. Order matters: first match wins.
 // Patterns are mod_rewrite's: the path without its leading slash, matched
 // with or without a trailing one.
+//
+// /blogs/<slug> is deliberately not redirected: a post that isn't published
+// must answer 404, not send people (and Google) to the listing.
 function legacyWordPressRedirects(): Redirect[] {
-  const postPath = (slug: string) => (BLOG_POST_PAGES_LIVE ? `/blogs/${slug}` : "/blogs");
-
   return [
     ...CREATIVE_SOLUTIONS_ITEMS.map((item): Redirect => [`^${rx(item.slug)}/?$`, `/creative-solutions/${item.slug}`]),
     ...TECHNOLOGY_SOLUTIONS_ITEMS.map((item): Redirect => [`^${rx(item.slug)}/?$`, `/technology-solutions/${item.slug}`]),
-    ...BLOG_POSTS.map((post): Redirect => [`^${rx(post.slug)}/?$`, postPath(post.slug)]),
-    // Date-style post permalinks for posts we still have.
-    ...BLOG_POSTS.map((post): Redirect => [`^\\d{4}/\\d{2}/\\d{2}/${rx(post.slug)}/?$`, postPath(post.slug)]),
-    // Until post pages exist, /blogs/<slug> (linked from the blog cards and
-    // already indexed) 404s — send it to the listing. Only known slugs, so
-    // this can never shadow a real post page later.
-    ...(BLOG_POST_PAGES_LIVE
-      ? []
-      : BLOG_POSTS.map((post): Redirect => [`^blogs/${rx(post.slug)}/?$`, "/blogs"])),
-    // Any other date archive or dated post: /2025, /2025/01, /2025/01/02/whatever.
+    ...LEGACY_WORDPRESS_POST_SLUGS.map((slug): Redirect => [`^${rx(slug)}/?$`, "/blogs"]),
+    // Any date archive or dated post: /2025, /2025/01, /2025/01/02/whatever.
     ["^\\d{4}(/.*)?$", "/blogs"],
   ];
 }
@@ -98,6 +112,23 @@ RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+)$ $1.html [L]
 
 <IfModule mod_headers.c>
+  # Security headers, as specified in the developer handoff (fix 13). HSTS
+  # with includeSubDomains + preload makes browsers refuse plain HTTP on
+  # ${host} and every subdomain for two years: every subdomain must serve
+  # HTTPS before this ships.
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always unset X-Powered-By
+
+  # The hero videos keep their names when replaced, so give a new video a new
+  # file name, or visitors keep the old one for a year.
+  <FilesMatch "\\.mp4$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
   # Build files carry a content hash in their names: cache them for a year.
   <If "%{REQUEST_URI} =~ m#^/_next/static/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
@@ -123,6 +154,9 @@ writeFileSync(
       careersEmail: SITE.careersEmail,
       cvMaxMb: CV_MAX_MB,
       cvMaxBytes: CV_MAX_BYTES,
+      // The contact form's optional choices; contact.php accepts only these.
+      planningOptions: PLANNING_OPTIONS,
+      locationOptions: LOCATION_OPTIONS,
     },
     null,
     2

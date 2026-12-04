@@ -181,7 +181,7 @@ HTML;
 }
 
 /**
- * @param array{name: string, company: string, phone: string, email: string, project: string} $values
+ * @param array{name: string, company: string, phone: string, email: string, planning: string, location: string, timing: string, project: string} $values
  */
 function contact_email(array $values): string
 {
@@ -195,6 +195,10 @@ function contact_email(array $values): string
             ['label' => 'Company', 'value' => $values['company']],
             ['label' => 'Email', 'value' => $values['email'], 'href' => 'mailto:' . $values['email']],
             ['label' => 'Phone', 'value' => $values['phone'], 'href' => tel_href($values['phone'])],
+            // The optional answers; rows left blank are dropped from the email.
+            ['label' => 'Planning', 'value' => $values['planning']],
+            ['label' => 'Where', 'value' => $values['location']],
+            ['label' => 'When', 'value' => $values['timing']],
         ],
         'note' => ['label' => 'Project details', 'text' => $values['project']],
         'action' => ['label' => 'Reply to ' . first_name($values['name']), 'href' => 'mailto:' . $values['email']],

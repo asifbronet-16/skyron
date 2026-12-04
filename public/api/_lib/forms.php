@@ -161,6 +161,13 @@ function read_text(string $name, int $max, bool $multiline = false): string
     return preg_match('/^.{0,' . $max . '}/su', $value, $match) === 1 ? $match[0] : '';
 }
 
+/** One of the form's own choices (from site.json), or '' for anything else. */
+function read_choice(string $name, array $options): string
+{
+    $value = read_text($name, 60);
+    return in_array($value, $options, true) ? $value : '';
+}
+
 function is_email(string $value): bool
 {
     return preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/u', $value) === 1;

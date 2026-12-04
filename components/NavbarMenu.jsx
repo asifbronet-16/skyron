@@ -121,6 +121,11 @@ export default function NavbarMenu({ links, active = "Home" }) {
             alt="Skyron"
             width={160}
             height={45}
+            // The logo is always in view and only 3 KB: load it straight
+            // away, as the file itself. Lazy loading queued it behind the
+            // hero images, so it appeared late.
+            loading="eager"
+            unoptimized
             className="h-10 w-auto lg:h-16"
           />
         </Link>

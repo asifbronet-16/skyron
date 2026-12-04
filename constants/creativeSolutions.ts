@@ -9,7 +9,7 @@
  *
  * `banner.images`: one path renders a static banner, several auto-rotate.
  */
-import { PATHS } from "./paths";
+import { PATHS } from "./paths.ts";
 import type { SolutionItem } from "./types";
 
 const BRIEF = { label: "Send us your brief", href: PATHS.brief };

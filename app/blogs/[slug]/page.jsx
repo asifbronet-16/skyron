@@ -16,8 +16,14 @@ import { articleGraph } from "@/lib/schema";
 // Only published posts get a page; any other /blogs/<slug> answers 404.
 export const dynamicParams = false;
 
+// A static export must generate at least one page here. Until the first post
+// is published, this placeholder stands in: it isn't a post, so the page
+// calls notFound() and the export writes no file for it.
+const NO_POSTS_YET = "no-posts-yet";
+
 export async function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+  const slugs = BLOG_POSTS.map((post) => ({ slug: post.slug }));
+  return slugs.length > 0 ? slugs : [{ slug: NO_POSTS_YET }];
 }
 
 const getPost = (slug) => BLOG_POSTS.find((post) => post.slug === slug);

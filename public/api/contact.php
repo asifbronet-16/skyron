@@ -14,7 +14,7 @@ require __DIR__ . '/_lib/emails.php';
 handle_form(static function (): array {
     $sent = [
         'status' => 'success',
-        'message' => 'Thanks, your message is on its way. Our team will be in touch shortly.',
+        'message' => "Thanks. We've received your brief and will reply within two working days.",
     ];
     // Looks like a success to the bot, but nothing is sent.
     if (is_bot()) {
@@ -29,6 +29,10 @@ handle_form(static function (): array {
         'company' => read_text('company', 120),
         'phone' => read_text('phone', 40),
         'email' => read_text('email', 200),
+        // The optional choices: one of the form's own options, or blank.
+        'planning' => read_choice('planning', site()['planningOptions'] ?? []),
+        'location' => read_choice('location', site()['locationOptions'] ?? []),
+        'timing' => read_text('timing', 80),
         'project' => read_text('project', 5000, true),
     ];
 

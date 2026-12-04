@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { Send } from "@/components/icons";
 import { trackEvent } from "@/lib/analytics";
-import { sendContactMessage } from "@/app/contact/actions";
 import { LOCATION_OPTIONS, PLANNING_OPTIONS } from "@/constants/contact";
 import { SITE } from "@/constants/site";
 import { postForm } from "@/lib/forms";
@@ -17,6 +16,9 @@ import {
   inputBase,
   useFormAction,
 } from "@/components/forms";
+
+// Validated and emailed by public/api/contact.php.
+const sendContactMessage = postForm("/api/contact.php");
 
 const selectClass = `${inputBase} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffffff80' stroke-width='1.6'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")] bg-size-[1rem] bg-position-[right_1rem_center] bg-no-repeat pr-10`;
 

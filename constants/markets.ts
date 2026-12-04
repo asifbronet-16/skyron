@@ -4,8 +4,8 @@
  *
  * Copy is the approved text from Skyron-Website-Content-FINAL, word for word.
  */
-import { SHOW_DRAFTS } from "./drafts";
-import { PATHS } from "./paths";
+import { SHOW_DRAFTS } from "./drafts.ts";
+import { PATHS } from "./paths.ts";
 import type { SolutionItem } from "./types";
 
 /**
