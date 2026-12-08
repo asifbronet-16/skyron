@@ -55,7 +55,7 @@ const SECTIONS = [
 
 export default function Home() {
   return (
-    <main className="relative">
+    <main className="relative ">
       <Navbar active="Home" />
       <div className="relative overflow-hidden bg-[#08060f]">
 
@@ -70,7 +70,7 @@ export default function Home() {
         <Hero />
         <AboutSection />
       </div>
-      <div className="relative overflow-hidden bg-[#04030b]">
+      <div className="relative overflow-hidden bg-[#04030b]"> 
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-85 bottom-50 h-130 w-130 rounded-full bg-[#FF2D78] opacity-30 blur-[80px]  z-10"

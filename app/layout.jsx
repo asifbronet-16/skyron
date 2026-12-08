@@ -5,6 +5,8 @@ import JsonLd from "@/components/JsonLd";
 import { SITE } from "@/constants/site";
 import { siteGraph } from "@/lib/schema";
 import "./globals.css";
+import { SiPhonepe, SiWhatsapp } from "@icons-pack/react-simple-icons";
+import { PhoneCallIcon, PhoneIcon } from "lucide-react";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -38,9 +40,37 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body
-        className={`${poppins.variable} ${orbitron.variable} bg-[#08060f] font-sans antialiased`}
+        className={`relative ${poppins.variable} ${orbitron.variable} bg-[#08060f] font-sans antialiased`}
       >
         {children}
+        <div className="fixed bottom-20 right-7 lg:bottom-10 lg:right-10 flex flex-col items-center justify-center gap-3 z-500">
+          <a
+            href="tel:+971501234567"
+            aria-label="Call us"
+            className="flex items-center justify-center h-10 w-10  lg:h-14 lg:w-14 rounded-full
+            bg-linear-to-r from-violet-600 via-blue-500 to-cyan-400
+            text-white shadow-lg transition-all duration-300
+            hover:scale-110 hover:shadow-xl cursor-pointer"
+          >
+            <PhoneIcon className="h-5 w-5 lg:h-6 lg:w-6" />
+          </a>
+
+          <a
+            href="https://wa.me/971501234567"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp us"
+            className="flex items-center justify-center h-10 w-10  lg:h-14 lg:w-14 rounded-full
+            bg-linear-to-r from-[#25D366] via-[#128C7E] to-[#075E54]
+           text-white shadow-lg transition-all duration-300
+            hover:scale-110 hover:shadow-xl cursor-pointer"
+          >
+            <SiWhatsapp className="h-5 w-5 lg:h-6 lg:w-6" />
+          </a>
+
+        </div>
+
+
 
         {/* Organization, Dubai studio and WebSite, tying the site, the office and
             the social profiles to one entity (lib/schema.ts). */}
@@ -54,9 +84,9 @@ export default function RootLayout({ children }) {
             />
             <Script id="google-analytics" strategy="afterInteractive">
               {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}');`}
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');`}
             </Script>
             <AnalyticsEvents />
           </>
