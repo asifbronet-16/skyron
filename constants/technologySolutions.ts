@@ -12,8 +12,8 @@
  * services) except as a draft under `npm run dev`. Kinetic LED goes live
  * "once the page is live" in Month 2–3: set its `live` to true.
  */
-import { SHOW_DRAFTS } from "./drafts";
-import { PATHS } from "./paths";
+import { SHOW_DRAFTS } from "./drafts.ts";
+import { PATHS } from "./paths.ts";
 import type { SolutionItem } from "./types";
 
 const BRIEF = { label: "Send us your brief", href: PATHS.brief };
