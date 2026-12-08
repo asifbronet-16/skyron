@@ -45,7 +45,7 @@ export default function RootLayout({ children }) {
         {children}
         <div className="fixed bottom-20 right-7 lg:bottom-10 lg:right-10 flex flex-col items-center justify-center gap-3 z-500">
           <a
-            href="tel:+971501234567"
+            href="tel:+971508742345"
             aria-label="Call us"
             className="flex items-center justify-center h-10 w-10  lg:h-14 lg:w-14 rounded-full
             bg-linear-to-r from-violet-600 via-blue-500 to-cyan-400
@@ -56,7 +56,7 @@ export default function RootLayout({ children }) {
           </a>
 
           <a
-            href="https://wa.me/971501234567"
+            href="https://wa.me/971508742345"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp us"
