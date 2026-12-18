@@ -55,8 +55,12 @@ export type BlogPost = {
 export type LegalDoc = {
   seo: { title: string; description: string };
   h1: string;
-  // "Last updated" date (YYYY-MM-DD).
+  // Lines between the heading and the date, e.g. the company and its city.
+  intro?: Rich;
+  // The document's date (YYYY-MM-DD), shown after `dateLabel`.
   updated: string;
+  // Defaults to "Last updated".
+  dateLabel?: string;
   body: ArticleNode[];
 };
 
