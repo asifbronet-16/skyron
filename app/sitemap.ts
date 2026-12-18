@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/constants/site";
 import { BLOG_POSTS, INSIGHTS_LIVE } from "@/constants/blogs";
 import { CASE_STUDIES_LIVE } from "@/constants/caseStudies";
+import { PRIVACY_POLICY, TERMS } from "@/constants/legal";
 import { PATHS } from "@/constants/paths";
 import { isLive } from "@/lib/routes";
 import { CREATIVE_SOLUTIONS_ITEMS } from "@/constants/creativeSolutions";
@@ -32,7 +33,11 @@ const STATIC_ROUTES = [
 // page got its approved copy in the 2026 content update; when you change a
 // page later, add its path here with the date of that change.
 const CONTENT_UPDATED = "2026-11-27";
-const LAST_MODIFIED: Record<string, string> = {};
+const LAST_MODIFIED: Record<string, string> = {
+  // The legal pages carry their own date.
+  ...(PRIVACY_POLICY && { [PATHS.privacyPolicy]: PRIVACY_POLICY.updated }),
+  ...(TERMS && { [PATHS.terms]: TERMS.updated }),
+};
 
 // Dynamic routes read the same lists as their generateStaticParams, so a new
 // solution or blog post shows up here without touching this file.

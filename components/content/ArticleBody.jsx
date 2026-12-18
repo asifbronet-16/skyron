@@ -1,15 +1,56 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { ChevronRight } from "@/components/icons";
 
+/** Rich text where "\n" starts a new line, e.g. an address block. */
+export function RichLines({ text }) {
+  return text.split("\n").map((line, n) => (
+    <Fragment key={n}>
+      {n > 0 && <br />}
+      <RichText text={line} />
+    </Fragment>
+  ));
+}
+
+/** URL fragment for a heading: "1. Introduction" → "introduction". */
+export function headingId(text) {
+  return text
+    .toLowerCase()
+    .replace(/^\d+\.\s*/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /**
  * Long-form text (an Insights post, a legal page) from a list of
  * ArticleNodes (constants/types.ts), in a single reading column.
+ *
+ * `sectioned` (legal pages): each H2 opens a section with a divider and an
+ * id to jump to, and a leading number ("1. Introduction") is set apart in
+ * the signature gradient.
  */
-export default function ArticleBody({ nodes = [] }) {
+export default function ArticleBody({ nodes = [], sectioned = false }) {
   return (
     <div className="text-[15px] leading-relaxed text-white/70 sm:text-base">
       {nodes.map((node, i) => {
+        if ("h2" in node && sectioned) {
+          const [, number, title] = node.h2.match(/^(\d+)\.\s*(.*)$/) ?? [null, null, node.h2];
+          return (
+            <h2
+              key={i}
+              id={headingId(node.h2)}
+              className="mt-10 flex scroll-mt-28 items-baseline gap-3 border-t border-white/8 pt-10 text-xl font-normal leading-tight text-white first:mt-0 first:border-0 first:pt-0 sm:text-2xl lg:scroll-mt-36"
+            >
+              {number && (
+                <span className="bg-linear-to-br from-violet-400 via-fuchsia-400 to-sky-400 bg-clip-text font-semibold tabular-nums text-transparent">
+                  {number.padStart(2, "0")}
+                </span>
+              )}
+              <span>{title}</span>
+            </h2>
+          );
+        }
         if ("h2" in node) {
           return (
             <h2 key={i} className="mt-12 text-2xl font-normal leading-tight text-white sm:text-3xl">
@@ -27,7 +68,7 @@ export default function ArticleBody({ nodes = [] }) {
         if ("p" in node) {
           return (
             <p key={i} className="mt-4">
-              <RichText text={node.p} />
+              <RichLines text={node.p} />
             </p>
           );
         }
